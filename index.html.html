@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BELAJAR BAHASA ARAB DENGAN GAME.by fakhri</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0d9488, #115e59);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            background: #ffffff;
+            width: 100%;
+            max-width: 600px;
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.25);
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        h1 {
+            color: #0f766e;
+            font-size: 24px;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        .author {
+            color: #f59e0b;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            letter-spacing: 1px;
+        }
+
+        /* Menu Section */
+        .btn {
+            background: #0d9488;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .btn:hover {
+            background: #0f766e;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #6b7280;
+        }
+
+        .btn-secondary:hover {
+            background: #4b5563;
+        }
+
+        /* Card Quiz Area */
+        .quiz-card {
+            background: #f0fdf4;
+            border: 2px solid #bbf7d0;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+        }
+
+        .arabic-text {
+            font-size: 42px;
+            color: #15803d;
+            margin-bottom: 10px;
+            font-family: 'Amiri', 'Traditional Arabic', serif;
+            direction: rtl;
+        }
+
+        .latin-text {
+            font-size: 18px;
+            color: #4b5563;
+            font-style: italic;
+            margin-bottom: 15px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .option-btn {
+            background: #ffffff;
+            border: 2px solid #cbd5e1;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #334155;
+        }
+
+        .option-btn:hover {
+            border-color: #0d9488;
+            background: #ccfbf1;
+        }
+
+        /* Score & Progress */
+        .hud {
+            display: flex;
+            justify-content: space-between;
+            font-size: 16px;
+            font-weight: bold;
+            color: #0f766e;
+            margin-bottom: 15px;
+        }
+
+        /* Vocab List View */
+        .vocab-list {
+            max-height: 350px;
+            overflow-y: auto;
+            text-align: left;
+            margin: 15px 0;
+            padding-right: 10px;
+        }
+
+        .vocab-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .vocab-item:nth-child(even) {
+            background-color: #f8fafc;
+        }
+
+        .vocab-ar {
+            font-size: 22px;
+            color: #0f766e;
+            font-weight: bold;
+        }
+
+        /* Animations & Alerts */
+        .feedback {
+            font-size: 18px;
+            font-weight: bold;
+            margin-top: 15px;
+            height: 25px;
+        }
+
+        .correct { color: #16a34a; }
+        .wrong { color: #dc2626; }
+
+        .hide { display: none; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Belajar Bahasa Arab</h1>
+        <div class="author">DENGAN GAME.by fakhri</div>
+
+        <!-- MAIN MENU -->
+        <div id="main-menu">
+            <p style="margin-bottom: 20px; color: #4b5563;">Pilih mode untuk memulai pembelajaran kosakata Bahasa Arab!</p>
+            <button class="btn" onclick="startQuiz()">🎮 Mulai Tebak Kata</button>
+            <button class="btn btn-secondary" onclick="showVocab()">📖 Kamus Kosakata</button>
+        </div>
+
+        <!-- QUIZ SCREEN -->
+        <div id="quiz-screen" class="hide">
+            <div class="hud">
+                <span id="progress-text">Soal: 1/27</span>
+                <span id="score-text">Skor: 0</span>
+            </div>
+
+            <div class="quiz-card">
+                <p style="font-size: 14px; color: #64748b;">Apa arti bahasa Indonesia dari kata ini?</p>
+                <div class="arabic-text" id="arabic-word">كِتَابٌ</div>
+                <div class="latin-text" id="latin-word">(Kitaabun)</div>
+            </div>
+
+            <div class="options-grid" id="options-container">
+                <!-- Tombol Pilihan Jawaban di-generate otomatis oleh JS -->
+            </div>
+
+            <div class="feedback" id="feedback-text"></div>
+        </div>
+
+        <!-- VOCABULARY LIST SCREEN -->
+        <div id="vocab-screen" class="hide">
+            <h3 style="color: #0f766e; margin-bottom: 10px;">Daftar Kosakata</h3>
+            <div class="vocab-list" id="vocab-container">
+                <!-- Daftar Kosakata di-generate oleh JS -->
+            </div>
+            <button class="btn btn-secondary" onclick="showMenu()">⬅️ Kembali ke Menu</button>
+        </div>
+
+        <!-- RESULT SCREEN -->
+        <div id="result-screen" class="hide">
+            <h2 style="color: #0f766e; margin-bottom: 10px;">🎉 Permainan Selesai!</h2>
+            <p style="font-size: 18px; margin-bottom: 15px;">Skor Akhir Kamu:</p>
+            <div id="final-score" style="font-size: 48px; font-weight: bold; color: #f59e0b; margin-bottom: 20px;">100</div>
+            <p id="result-message" style="margin-bottom: 20px; color: #4b5563;"></p>
+            <button class="btn" onclick="startQuiz()">🔄 Main Lagi</button>
+            <button class="btn btn-secondary" onclick="showMenu()">🏠 Menu Utama</button>
+        </div>
+    </div>
+
+    <script>
+        // Data Kosakata berdasarkan input yang kamu berikan
+        const vocabulary = [
+            { id: 1, indo: "Buku", latin: "Kitaabun", arab: "كِتَابٌ" },
+            { id: 2, indo: "Kamar", latin: "Ghurfatun", arab: "غُرْفَةٌ" },
+            { id: 3, indo: "Kamar Tidur", latin: "Ghurfatun naumi", arab: "غُرْفَةُ النَّوْمِ" },
+            { id: 4, indo: "Kasur", latin: "Firoosyun", arab: "فِرَاشٌ" },
+            { id: 5, indo: "Bantal", latin: "Wisaadatun", arab: "وِسَادَةٌ" },
+            { id: 6, indo: "Sarung Bantal", latin: "Ghithooul wisadati", arab: "غِطَاءُ الوِسَادَةِ" },
+            { id: 7, indo: "Kapuk", latin: "Quthnun", arab: "قُطْنٌ" },
+            { id: 8, indo: "Gordeng", latin: "Sitaarun", arab: "سِتَارٌ" },
+            { id: 9, indo: "Sajadah", latin: "Sajjaadatun", arab: "سَجَّادَّةٌ" },
+            { id: 10, indo: "Permadani", latin: "Bisaathun", arab: "بِسَاطٌ" },
+            { id: 11, indo: "Gambar", latin: "Shuurotun", arab: "صُوْرَةٌ" },
+            { id: 12, indo: "Jam Beker", latin: "Saa’atun munabbihatun", arab: "سَاعَةٌ مُنَبِّهَةٌ" },
+            { id: 13, indo: "Kamar Tengah", latin: "Ghurfatul juluusi", arab: "غُرْفَةُ الجُلُوْسِ" },
+            { id: 14, indo: "Kamar Tamu", latin: "Ghurfatud dhiyaafati", arab: "غُرْفَةُ الضِّيَافَةِ" },
+            { id: 21, indo: "Penggaris", latin: "Misthorotun", arab: "مِسْطَرَةٌ" },
+            { id: 22, indo: "Jangka", latin: "Firjaarun", arab: "فِرْجَارٌ" },
+            { id: 23, indo: "Kapur Tulis", latin: "Thobaasyirun", arab: "طَبَاشِرٌ" },
+            { id: 24, indo: "Spidol", latin: "Qolamul hibri", arab: "قَلَمُ الحِبْرِ" },
+            { id: 25, indo: "Penghapus", latin: "Mimsahatun", arab: "مِمْسَحَةٌ" },
+            { id: 26, indo: "Formulir", latin: "Istimaarotun", arab: "إِسْتِمَارَةٌ" },
+            { id: 27, indo: "Map", latin: "Malafun", arab: "مَلَفٌ" },
+            { id: 28, indo: "Buku Kehadiran", latin: "Kasyful ghiyaabi", arab: "كَشْفُ الغِيَابِ" },
+            { id: 29, indo: "Hadir", latin: "Haadhirun", arab: "حَاضِرٌ" },
+            { id: 30, indo: "Absen", latin: "Ghooibun", arab: "غَائِبٌ" },
+            { id: 31, indo: "Sakit", latin: "Mariidun", arab: "مَرٍيْضٌ" },
+            { id: 32, indo: "Seragam", latin: "Ziyyun", arab: "زِيٌّ" },
+            { id: 33, indo: "Seragam Sekolah", latin: "Ziyyul madrosati", arab: "زِيُّ المَدْرَسَةِ" }
+        ];
+
+        let currentQuestions = [];
+        let currentIndex = 0;
+        let score = 0;
+        let canAnswer = true;
+
+        // Tampilkan Menu Utama
+        function showMenu() {
+            hideAllScreens();
+            document.getElementById('main-menu').classList.remove('hide');
+        }
+
+        // Tampilkan Kamus Kosakata
+        function showVocab() {
+            hideAllScreens();
+            document.getElementById('vocab-screen').classList.remove('hide');
+            
+            const container = document.getElementById('vocab-container');
+            container.innerHTML = '';
+            
+            vocabulary.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = 'vocab-item';
+                div.innerHTML = `
+                    <div>
+                        <strong>${index + 1}. ${item.indo}</strong><br>
+                        <small style="color:#64748b;">${item.latin}</small>
+                    </div>
+                    <div class="vocab-ar">${item.arab}</div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // Mulai Game Kuis
+        function startQuiz() {
+            hideAllScreens();
+            document.getElementById('quiz-screen').classList.remove('hide');
+            
+            // Acak urutan pertanyaan
+            currentQuestions = [...vocabulary].sort(() => Math.random() - 0.5);
+            currentIndex = 0;
+            score = 0;
+            
+            updateHUD();
+            loadQuestion();
+        }
+
+        // Load Soal
+        function loadQuestion() {
+            canAnswer = true;
+            document.getElementById('feedback-text').innerText = '';
+            
+            const current = currentQuestions[currentIndex];
+            document.getElementById('arabic-word').innerText = current.arab;
+            document.getElementById('latin-word').innerText = `(${current.latin})`;
+
+            // Pilihan jawaban acak (1 Benar + 3 Salah)
+            let options = [current.indo];
+            while (options.length < 4) {
+                let randomItem = vocabulary[Math.floor(Math.random() * vocabulary.length)].indo;
+                if (!options.includes(randomItem)) {
+                    options.push(randomItem);
+                }
+            }
+            options.sort(() => Math.random() - 0.5);
+
+            // Render tombol pilihan
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(opt, current.indo, btn);
+                container.appendChild(btn);
+            });
+
+            updateHUD();
+        }
+
+        // Cek Jawaban
+        function checkAnswer(selected, correct, btnElement) {
+            if (!canAnswer) return;
+            canAnswer = false;
+
+            const feedback = document.getElementById('feedback-text');
+            const allBtns = document.querySelectorAll('.option-btn');
+
+            if (selected === correct) {
+                score += 10;
+                feedback.innerText = "✨ Benar! Mumtaz!";
+                feedback.className = "feedback correct";
+                btnElement.style.backgroundColor = "#bbf7d0";
+                btnElement.style.borderColor = "#22c55e";
+            } else {
+                feedback.innerText = `❌ Salah! Jawaban: ${correct}`;
+                feedback.className = "feedback wrong";
+                btnElement.style.backgroundColor = "#fecaca";
+                btnElement.style.borderColor = "#ef4444";
+                
+                // Highlight jawaban yang benar
+                allBtns.forEach(btn => {
+                    if (btn.innerText === correct) {
+                        btn.style.backgroundColor = "#bbf7d0";
+                    }
+                });
+            }
+
+            updateHUD();
+
+            // Lanjut ke soal berikutnya setelah 1.5 detik
+            setTimeout(() => {
+                currentIndex++;
+                if (currentIndex < currentQuestions.length) {
+                    loadQuestion();
+                } else {
+                    showResult();
+                }
+            }, 1500);
+        }
+
+        // Update Skor & Progress
+        function updateHUD() {
+            document.getElementById('progress-text').innerText = `Soal: ${currentIndex + 1}/${currentQuestions.length}`;
+            document.getElementById('score-text').innerText = `Skor: ${score}`;
+        }
+
+        // Tampilkan Hasil Akhir
+        function showResult() {
+            hideAllScreens();
+            document.getElementById('result-screen').classList.remove('hide');
+            document.getElementById('final-score').innerText = score;
+
+            const maxScore = currentQuestions.length * 10;
+            const percentage = (score / maxScore) * 100;
+            const message = document.getElementById('result-message');
+
+            if (percentage >= 80) {
+                message.innerText = "Luar Biasa! Kamu sudah sangat menghafal kosakata Bahasa Arab ini! 🌟";
+            } else if (percentage >= 50) {
+                message.innerText = "Bagus! Teruskan belajarnya agar makin hafal ya! 👍";
+            } else {
+                message.innerText = "Jangan menyerah! Coba baca Kamus Kosakata dulu lalu main lagi! 💪";
+            }
+        }
+
+        // Helper untuk menyembunyikan semua layar
+        function hideAllScreens() {
+            document.getElementById('main-menu').classList.add('hide');
+            document.getElementById('quiz-screen').classList.add('hide');
+            document.getElementById('vocab-screen').classList.add('hide');
+            document.getElementById('result-screen').classList.add('hide');
+        }
+    </script>
+</body>
+</html>
